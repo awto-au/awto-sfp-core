@@ -101,6 +101,22 @@ int main(void)
 	m.fail_reg = 2;
 	check(sfp_phy_identify(&o) == SFP_PHY_NONE && sfp_phy_init(&o, SFP_PHY_NONE) == 0, "no answer: none");
 
+	{
+		unsigned short v;
+
+		power_on(&m, 0x0141, 0x0cc2);
+		check(sfp_phy_check(&o, SFP_PHY_88E1111, &v) == 0 && v == 0x9088, "check: power-on config = lost");
+		sfp_phy_init(&o, SFP_PHY_88E1111);
+		check(sfp_phy_check(&o, SFP_PHY_88E1111, &v) == 1, "check: after init = in place");
+		m.reg[0x1b] = 0xffff;
+		check(sfp_phy_check(&o, SFP_PHY_88E1111, &v) == -SFP_E_IO, "check: 0xffff = not answering");
+		m.fail_reg = 0x1b;
+		check(sfp_phy_check(&o, SFP_PHY_88E1111, &v) == -SFP_E_IO, "check: read error = not answering");
+		check(sfp_phy_check(&o, SFP_PHY_AQR113C, &v) == 1, "check: AQR113C nothing to check");
+		power_on(&m, 0xffff, 0xffff);
+		check(sfp_phy_identify(&o) == SFP_PHY_NONE, "identify: ID 0xffff (mid-reset) = none");
+	}
+
 	check(sfp_soft_tx_disable_set(0xc2) && !sfp_soft_tx_disable_set(0x82), "soft TX_DISABLE bit detected");
 	check(sfp_soft_tx_disable_value(0xc2) == 0x82 && sfp_soft_tx_disable_value(0x82) == 0x82, "clear value keeps the other bits");
 	return fails ? 1 : 0;
