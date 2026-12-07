@@ -11,6 +11,8 @@ Chip-independent SFP module core for U-Boot ports. Vendored (copy + drift check)
   - Copper-module PHY init (88E1111, AQR113C) as register tables plus one small sequencer.
 - Not in the core (stays per chip, in each repo): I2C/GPIO access, SerDes/MAC bring-up, RX calibration.
 
+- Also here (interim shared area): `peerwatch/`, the peer-liveness rule + heartbeat defaults shared by the switch repos; see `peerwatch/README.md`.
+
 ## Ops table (backend contract)
 `read(bus, addr, off, buf, len)`, `write(...)`, `delay_ms`, `log`; optional: `select_bus(cage)`, `gpio_presence(cage)`, `tx_disable(cage, on)` (polarity documented per backend), `clear_soft_tx_disable(cage)` step at init (UNVR #345: Linux leaves A2h byte 110 bit 6 set across a warm reboot).
 
