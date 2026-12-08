@@ -117,6 +117,18 @@ const char *sfp_media_name(const sfp_u8 *buf, size_t len)
 	return NULL;
 }
 
+int sfp_dac_info(const sfp_u8 *buf, size_t len, int *active)
+{
+	sfp_u8 id[A0_BYTES];
+
+	ext(buf, len, id);
+	if (id[2] != 0x21 && !(id[8] & 0x0c))
+		return -1;
+	if (active)
+		*active = !!(id[8] & 0x08);
+	return id[18];
+}
+
 unsigned int sfp_support_mask(const sfp_u8 *buf, size_t len, int *phy)
 {
 	sfp_u8 id[A0_BYTES];

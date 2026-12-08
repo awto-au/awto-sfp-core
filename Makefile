@@ -11,10 +11,15 @@ build/phy_test: test/phy_test.c $(SRC) src/sfp_core.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) -o $@ test/phy_test.c $(SRC)
 
-test: build/sfp_test build/phy_test
+build/dac_test: test/dac_test.c $(SRC) src/sfp_core.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) -o $@ test/dac_test.c $(SRC)
+
+test: build/sfp_test build/phy_test build/dac_test
 	build/sfp_test eeprom > build/actual.txt
 	diff -u test/expected.txt build/actual.txt && echo "sfp_core: $$(grep -vc '^  ddm' build/actual.txt) modules match test/expected.txt"
 	build/phy_test
+	build/dac_test
 
 # regenerate the golden file after a deliberate change (review the diff before committing)
 golden: build/sfp_test

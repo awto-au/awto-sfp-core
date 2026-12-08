@@ -34,6 +34,12 @@ int sfp_cc_ext_ok(const sfp_u8 *id, size_t len);
 /* Name of the first compliance code set in bytes 3-10, NULL if none ("10GBASE-SR", "SFP+ DAC (passive)", ...). */
 const char *sfp_media_name(const sfp_u8 *id, size_t len);
 
+/* Direct-attach copper? Connector byte 2 == 0x21 (copper pigtail, as Linux sfp-bus PORT_DA) or cable technology
+ * byte 8 bit 2/3 (SFF-8431 passive/active). Returns -1 if not a DAC, else the cable length in metres from
+ * byte 18 (0 = not declared; 255 = >= 255 m). *active = 1 for an active cable. Needs len >= 19 for the length;
+ * a shorter buffer gives length 0. Byte 18 means OM4 reach on an optic, so it is only read for a DAC. */
+int sfp_dac_info(const sfp_u8 *id, size_t len, int *active);
+
 /* Interfaces the module can run, as a mask of SFP_IFBIT(): Linux sfp_module_parse_support().
  * *phy = module carries a PHY (1000BASE-T, 10GBASE-T, 2.5GBASE-T): SGMII is then usable. */
 unsigned int sfp_support_mask(const sfp_u8 *id, size_t len, int *phy);

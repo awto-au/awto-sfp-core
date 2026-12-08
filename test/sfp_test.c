@@ -87,6 +87,12 @@ int main(int argc, char **argv)
 		       names[i], len, padded, fixed, ccb, cce,
 		       sfp_media_name(buf, len) ? sfp_media_name(buf, len) : "-", qmask, phy, ifname[pick], why_q,
 		       mw, why_p, vendor, pn, sn);
+		{
+			int act, dl = sfp_dac_info(buf, len, &act);
+
+			if (dl >= 0)
+				printf("  dac len=%dm active=%d\n", dl, act);
+		}
 		if (len >= 256 + SFP_DDM_A2_LEN) {	/* A0 at 0, A2 at 256 in the dump */
 			struct sfp_ddm dd;
 			int ok = sfp_ddm_decode(buf, len, buf + 256, len - 256, &dd);
